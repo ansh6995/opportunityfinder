@@ -1,0 +1,6 @@
+{
+  "name": "NicheSignal — AI Business Opportunity Finder",
+  "description": "Discover verified local business opportunities, analyze public website gaps, generate AI, automation, and non-AI solutions, and draft evidence-backed outreach.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

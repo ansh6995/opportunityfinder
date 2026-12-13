@@ -1,0 +1,188 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResearchRun(data) {
+      return data.keys().hasAll([
+          'ownerId', 'niche', 'city', 'country', 'maxBusinesses',
+          'mode', 'resultCount', 'duplicatesSkipped', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'niche', 'city', 'country', 'maxBusinesses',
+          'mode', 'resultCount', 'duplicatesSkipped', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.niche is string && data.niche.size() >= 2 && data.niche.size() <= 120
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 100
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 100
+        && data.maxBusinesses is int && data.maxBusinesses >= 1 && data.maxBusinesses <= 20
+        && data.mode is string && data.mode in ['demo', 'live']
+        && data.resultCount is int && data.resultCount >= 0 && data.resultCount <= 20
+        && data.duplicatesSkipped is int && data.duplicatesSkipped >= 0 && data.duplicatesSkipped <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeadOpportunity(data) {
+      return data.keys().hasAll([
+          'ownerId', 'dedupeKey', 'businessName', 'niche', 'city', 'country',
+          'website', 'sourceUrl', 'evidence', 'observedIssue', 'possibleImpact',
+          'confidence', 'dataOrigin', 'aiSolutionSummary', 'automationSolutionSummary',
+          'nonAiSolutionSummary', 'outreachSubject', 'outreachBody', 'outreachChannel',
+          'reviewStatus', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'dedupeKey', 'businessName', 'niche', 'city', 'country',
+          'website', 'sourceUrl', 'evidence', 'observedIssue', 'possibleImpact',
+          'confidence', 'dataOrigin', 'aiSolutionSummary', 'automationSolutionSummary',
+          'nonAiSolutionSummary', 'outreachSubject', 'outreachBody', 'outreachChannel',
+          'reviewStatus', 'notes', 'createdAt', 'updatedAt',
+          'verificationStatus', 'verifiedBusinessType', 'verifiedAddress', 'issueClassification'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.dedupeKey is string && data.dedupeKey.size() >= 3 && data.dedupeKey.size() <= 200
+        && data.dedupeKey.matches('^[a-z0-9._\\-]+$')
+        && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 200
+        && data.niche is string && data.niche.size() >= 1 && data.niche.size() <= 120
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 100
+        && data.country is string && data.country.size() >= 1 && data.country.size() <= 100
+        && data.website is string && data.website.size() >= 4 && data.website.size() <= 500
+        && data.sourceUrl is string && data.sourceUrl.size() >= 4 && data.sourceUrl.size() <= 500
+        && data.evidence is string && data.evidence.size() >= 5 && data.evidence.size() <= 2000
+        && data.observedIssue is string && data.observedIssue.size() >= 5 && data.observedIssue.size() <= 1000
+        && data.possibleImpact is string && data.possibleImpact.size() >= 5 && data.possibleImpact.size() <= 1000
+        && data.confidence is string && data.confidence in ['High', 'Medium', 'Low']
+        && data.dataOrigin is string && data.dataOrigin in ['demo_sample', 'live_firecrawl']
+        && (!('verificationStatus' in data) || (data.verificationStatus is string && data.verificationStatus in ['Verified Match', 'Related Business', 'Rejected/Unverified']))
+        && (!('verifiedBusinessType' in data) || (data.verifiedBusinessType is string && data.verifiedBusinessType.size() <= 120))
+        && (!('verifiedAddress' in data) || (data.verifiedAddress is string && data.verifiedAddress.size() <= 300))
+        && (!('issueClassification' in data) || (data.issueClassification is string && data.issueClassification in ['Confirmed Issue', 'Suspected Problem', 'No Clear Issue Found']))
+        && data.aiSolutionSummary is string && data.aiSolutionSummary.size() <= 2000
+        && data.automationSolutionSummary is string && data.automationSolutionSummary.size() <= 2000
+        && data.nonAiSolutionSummary is string && data.nonAiSolutionSummary.size() <= 2000
+        && data.outreachSubject is string && data.outreachSubject.size() <= 250
+        && data.outreachBody is string && data.outreachBody.size() <= 4000
+        && data.outreachChannel is string && data.outreachChannel in ['email', 'linkedin', 'contact_form']
+        && data.reviewStatus is string && data.reviewStatus in ['new', 'reviewed', 'outreach_ready', 'sent_manually', 'archived']
+        && data.notes is string && data.notes.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /researchRuns/{runId} {
+      allow get: if isValidId(runId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(runId)
+        && isVerifiedUser()
+        && isValidResearchRun(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(runId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+    }
+
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+      allow list: if isVerifiedUser()
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(leadId)
+        && isVerifiedUser()
+        && isValidLeadOpportunity(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(leadId)
+        && isVerifiedUser()
+        && isValidLeadOpportunity(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().dedupeKey == existing().dedupeKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().reviewStatus != 'archived'
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'reviewStatus', 'notes', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'outreachSubject', 'outreachBody', 'outreachChannel', 'reviewStatus', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'aiSolutionSummary', 'automationSolutionSummary', 'nonAiSolutionSummary', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(leadId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

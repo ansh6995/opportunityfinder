@@ -1,0 +1,272 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated consultant profile stored under users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name of the consultant."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified account email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "ResearchRun": {
+      "title": "ResearchRun",
+      "description": "Audit log of niche and city discovery runs executed by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who ran the research."
+        },
+        "niche": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "maxBusinesses": {
+          "type": "integer"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["demo", "live"]
+        },
+        "resultCount": {
+          "type": "integer"
+        },
+        "duplicatesSkipped": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "niche",
+        "city",
+        "country",
+        "maxBusinesses",
+        "mode",
+        "resultCount",
+        "duplicatesSkipped",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeadOpportunity": {
+      "title": "LeadOpportunity",
+      "description": "Saved business research card, solution recommendations, and verified outreach draft.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dedupeKey": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "niche": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "country": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "website": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 500
+        },
+        "sourceUrl": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 500
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "observedIssue": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "possibleImpact": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["High", "Medium", "Low"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["Verified Match", "Related Business", "Rejected/Unverified"]
+        },
+        "verifiedBusinessType": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "verifiedAddress": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "issueClassification": {
+          "type": "string",
+          "enum": ["Confirmed Issue", "Suspected Problem", "No Clear Issue Found"]
+        },
+        "dataOrigin": {
+          "type": "string",
+          "enum": ["demo_sample", "live_firecrawl"]
+        },
+        "aiSolutionSummary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "automationSolutionSummary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "nonAiSolutionSummary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "outreachSubject": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "outreachBody": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "outreachChannel": {
+          "type": "string",
+          "enum": ["email", "linkedin", "contact_form"]
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["new", "reviewed", "outreach_ready", "sent_manually", "archived"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "dedupeKey",
+        "businessName",
+        "niche",
+        "city",
+        "country",
+        "website",
+        "sourceUrl",
+        "evidence",
+        "observedIssue",
+        "possibleImpact",
+        "confidence",
+        "dataOrigin",
+        "aiSolutionSummary",
+        "automationSolutionSummary",
+        "nonAiSolutionSummary",
+        "outreachSubject",
+        "outreachBody",
+        "outreachChannel",
+        "reviewStatus",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profile for each signed-in NicheSignal consultant."
+    },
+    "/researchRuns/{runId}": {
+      "schema": {
+        "$ref": "#/entities/ResearchRun"
+      },
+      "description": "Saved niche discovery runs owned by the authenticated user."
+    },
+    "/leads/{leadId}": {
+      "schema": {
+        "$ref": "#/entities/LeadOpportunity"
+      },
+      "description": "Saved business opportunity research cards, solutions, and manual outreach drafts owned by the user."
+    }
+  }
+}
